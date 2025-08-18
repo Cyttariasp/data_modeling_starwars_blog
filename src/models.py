@@ -1,6 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import String, Boolean, ForeignKey
+from sqlalchemy import String, Boolean, ForeignKey, DateTime
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+import datetime
 
 db = SQLAlchemy()
 
@@ -13,7 +14,16 @@ class User(db.Model):
 
     address = db.relationship('Address')
     favorite_planet = db.relationship('Favorite_planet')
-    favorite_character = db.relationship('Favorite_character')
+    favorite_people = db.relationship('Favorite_people')
+
+    def serialize(self):
+        return{
+            "id":self.id,
+            "email":self.email,
+            "nickname":self.nickname,
+            "password":self.password
+        }
+        
 
 class Address(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -23,13 +33,19 @@ class Address(db.Model):
 
     user_id: Mapped[int] = mapped_column(ForeignKey('user.id'), nullable=False)
 
+    def serialize(self):
+        return{
+            "id":self.id
+        }
+        
+
 class Favorite_planet(db.Model):
     user_id: Mapped[int] = mapped_column(ForeignKey('user.id'), primary_key=True)
     planet_id: Mapped[int] = mapped_column(ForeignKey('planet.id'), primary_key=True)
 
-class Favorite_character(db.Model):
+class Favorite_people(db.Model):
     user_id: Mapped[int] = mapped_column(ForeignKey('user.id'), primary_key=True)
-    character_id: Mapped[int] = mapped_column(ForeignKey('character.id'), primary_key=True)
+    people_id: Mapped[int] = mapped_column(ForeignKey('people.id'), primary_key=True)
 
 class Planet(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -41,10 +57,10 @@ class Planet(db.Model):
     orbital_period: Mapped[int] = mapped_column(nullable=False)
     
     favorite_planet = db.relationship('Favorite_planet')
-    character = db.relationship('Character')
+    people = db.relationship('People')
     
 
-class Character(db.Model):
+class People(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     first_name: Mapped[str] = mapped_column(nullable=False)
     last_name: Mapped[str] = mapped_column(nullable=False)
@@ -54,19 +70,21 @@ class Character(db.Model):
     jedi: Mapped[bool] = mapped_column(nullable=False)
     planet_id: Mapped[int] = mapped_column(ForeignKey('planet.id'))
     
-    favorite_character = db.relationship('Favorite_character')
+    favorite_people = db.relationship('Favorite_people')
 
 class Post(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     tittle: Mapped[str] = mapped_column(nullable=False)
     body: Mapped[str] = mapped_column(nullable=False)
     user_id: Mapped[int] = mapped_column(ForeignKey('user.id'), nullable=False)
+    crated_at: Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.utcnow)
     
     comment = db.relationship('Comment')
 
-class Coment(db.Model):
+class Comment(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     tittle: Mapped[str] = mapped_column(nullable=False)
     boddy: Mapped[str] = mapped_column(nullable=False)
     user_id: Mapped[int] = mapped_column(ForeignKey('user.id'), nullable=False)
     post_id: Mapped[int] = mapped_column(ForeignKey('post.id'), nullable=False)
+    crated_at: Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.utcnow)
